@@ -426,28 +426,3 @@ dash-apple-api://load?request_key=hsM5TRxINf#<dash_entry_language=swift><dash_en
   (advice-add #'dash-docs-result-url
               :around
               #'adviced:dash-docs-result-url))
-
-
-(defun ar/counsel-ag (arg)
-  (interactive "P")
-  (defvar ar/counsel-ag--default-locaction nil)
-  (when (or arg (not ar/counsel-ag--default-locaction))
-    ;; Prefix consumed by ar/counsel-ag. Avoid counsel-ag from using.
-    (setq current-prefix-arg nil)
-    (setq ar/counsel-ag--default-locaction
-          (read-directory-name "search in: " default-directory nil t)))
-
-  (require 'counsel) ;; counsel-ag-map
-  (let ((kmap counsel-ag-map))
-    (define-key kmap (kbd "C-x C-f") (lambda ()
-                                       (interactive)
-                                       (ivy-quit-and-run
-                                         (ar/counsel-ag t))))
-    (cond ((executable-find "rg")
-           (counsel-rg nil ar/counsel-ag--default-locaction))
-          ((executable-find "pt")
-           (counsel-pt nil ar/counsel-ag--default-locaction))
-          ((executable-find "ag")
-           (counsel-ag nil ar/counsel-ag--default-locaction))
-          (t
-           (counsel-ack nil ar/counsel-ag--default-locaction)))))
