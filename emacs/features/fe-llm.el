@@ -21,7 +21,7 @@
      agent-shell-goose-start-agent
      agent-shell)
     :validate-custom
-    ((agent-shell-prefer-viewport-interaction t)
+    ((agent-shell-prefer-viewport-interaction nil)
      (agent-shell-session-strategy 'prompt))
     :config
     (setq agent-shell-session-restore-verbosity 'first-last)
