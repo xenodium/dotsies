@@ -3,6 +3,48 @@
 ;; Minibuffer completion: vertico (UI) + orderless (matching) +
 ;; marginalia (annotations) + consult (commands) + embark (actions/export).
 
+(use-package delsel
+  ;; Load now, so :bind runs after delsel's load-time
+  ;;
+  ;;   (define-key minibuffer-local-map "\C-g" 'minibuffer-keyboard-quit)
+  ;;
+  ;; Lazy loading (implied by :bind) binds first, so delsel's binding
+  ;; would win as soon as the first C-g loads it.
+  :demand t
+  ;; All minibuffers (vertico's included) inherit `minibuffer-local-map'.
+  :bind (([remap keyboard-quit] . ar/keyboard-quit-dwim)
+         :map minibuffer-local-map
+         ("C-g" . ar/keyboard-quit-dwim))
+  :config
+  (defun ar/keyboard-quit-dwim ()
+    "Quit, doing what I mean.
+
+In order: deactivate region, clear minibuffer content, close the
+minibuffer (even when unfocused), or `keyboard-quit'.
+
+When completing files, only the file name part (after the last /) is
+considered content.  For example, \"~/stuff/foo\" clears to
+\"~/stuff/\"."
+    (interactive)
+    (cond ((region-active-p)
+           (setq deactivate-mark t))
+          ((minibufferp)
+           (if-let* ((contents (minibuffer-contents))
+                     (text (if (eq 'file (completion-metadata-get
+                                          (completion-metadata contents
+                                                               minibuffer-completion-table
+                                                               minibuffer-completion-predicate)
+                                          'category))
+                               (file-name-nondirectory contents)
+                             contents))
+                     ((not (string-empty-p text))))
+               (delete-region (- (point-max) (length text)) (point-max))
+             (minibuffer-keyboard-quit)))
+          ((active-minibuffer-window)
+           (abort-recursive-edit))
+          (t
+           (keyboard-quit)))))
+
 (use-package vertico
   :ensure t
   ;; :bind would otherwise defer loading (and enabling) vertico until
@@ -13,7 +55,6 @@
   (vertico-cycle nil)
   (enable-recursive-minibuffers t)
   :bind (:map vertico-map
-              ("C-g" . ar/vertico-keyboard-quit-dwim)
               ("C--" . ar/vertico-shrink)
               ("C-+" . ar/vertico-grow))
   :config
@@ -49,27 +90,6 @@ For example, a 378px tall popup with 21px lines gets 17 candidates."
     ;; default), so the window wouldn't shrink with `vertico-count'.
     (setq-local vertico-resize t)
     (setq-local vertico-count (max 1 (1- vertico-count))))
-
-  (defun ar/vertico-keyboard-quit-dwim ()
-    "Deactivate region, clear minibuffer content, or quit (in that order).
-
-When completing files, only the file name part (after the last /) is
-considered content.  For example, \"~/stuff/foo\" clears to \"~/stuff/\"."
-    (interactive)
-    (let* ((contents (minibuffer-contents))
-           (text (if (eq 'file (completion-metadata-get
-                                (completion-metadata contents
-                                                     minibuffer-completion-table
-                                                     minibuffer-completion-predicate)
-                                'category))
-                     (file-name-nondirectory contents)
-                   contents)))
-      (cond ((and delete-selection-mode (region-active-p))
-             (setq deactivate-mark t))
-            ((not (string-empty-p text))
-             (delete-region (- (point-max) (length text)) (point-max)))
-            (t
-             (minibuffer-keyboard-quit)))))
 
   (vertico-mode +1))
 
