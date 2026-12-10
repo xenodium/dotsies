@@ -270,7 +270,14 @@ INITIAL is the initial minibuffer input."
     ;; Prefix consumed here. Prevent consult from also using it.
     (let ((current-prefix-arg nil))
       (if (executable-find "rg")
-          (consult-ripgrep ar/consult-rg--default-location initial)
+          (minibuffer-with-setup-hook
+              (:append (lambda ()
+                         ;; Installed here, as `consult-customize' keymaps
+                         ;; only apply when `this-command' is the consult
+                         ;; command (not wrappers or hydra heads).
+                         (use-local-map (make-composed-keymap ar/consult-rg-map
+                                                              (current-local-map)))))
+            (consult-ripgrep ar/consult-rg--default-location initial))
         (consult-grep ar/consult-rg--default-location initial))))
 
   (defun ar/consult-rg-change-directory ()
