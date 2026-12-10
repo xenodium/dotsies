@@ -93,30 +93,13 @@ considered content.  For example, \"~/stuff/foo\" clears to \"~/stuff/\"."
   :ensure t
   :validate-custom
   ;; Space-separated words, any order, with diacritic folding (e matches é).
-  ;; Words after "!" are excluded from matches.
+  ;; Per-word prefixes (see `orderless-affix-dispatch-alist') like
+  ;; "!word" to exclude or "&word" to match annotations (e.g. "&busy"
+  ;; for busy agent shells).
   (completion-styles '(orderless basic))
   (completion-category-defaults nil)
   (completion-category-overrides '((file (styles basic partial-completion))))
-  (orderless-matching-styles (list #'char-fold-to-regexp))
-  (orderless-style-dispatchers (list #'orderless-affix-dispatch))
-  ;; "&word" matches annotations (e.g. marginalia's), like "&busy" for busy
-  ;; agent shells.
-  (orderless-affix-dispatch-alist (list (cons ?! #'orderless-not)
-                                        (cons ?& #'orderless-annotation)))
-  (orderless-component-separator #'ar/orderless-split)
-  :config
-  (defun ar/orderless-split (str)
-    "Split STR into orderless components.
-
-Words before the first \"!\" must match.  Words after it are excluded.
-
-  \"foo bar ! baz qux\" => (\"foo\" \"bar\" \"!baz\" \"!qux\")"
-    (let ((parts (split-string str "!")))
-      (append
-       (split-string (seq-first parts) " +" t)
-       (seq-map (lambda (word)
-                  (concat "!" word))
-                (split-string (string-join (seq-rest parts) " ") " +" t))))))
+  (orderless-matching-styles (list #'char-fold-to-regexp)))
 
 (use-package marginalia
   :ensure t
