@@ -45,6 +45,9 @@ For example, a 378px tall popup with 21px lines gets 17 candidates."
   (defun ar/vertico-shrink ()
     "Show fewer candidates in current session."
     (interactive)
+    ;; `vertico-resize' follows `resize-mini-windows' (grow-only by
+    ;; default), so the window wouldn't shrink with `vertico-count'.
+    (setq-local vertico-resize t)
     (setq-local vertico-count (max 1 (1- vertico-count))))
 
   (defun ar/vertico-keyboard-quit-dwim ()
