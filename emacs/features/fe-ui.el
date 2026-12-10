@@ -33,8 +33,13 @@
                   (- (display-pixel-height) 30 53 15)
                   t))
 
+(use-package winpulse
+  :ensure t
+  :config
+  (winpulse-mode +1))
+
 ;; Ensure window is maximized after window setup.
-;; Using dimenstions from frame.
+;; Using dimensions from frame.
 ;; (use-package maxframe
 ;;   :ensure t
 ;;   :hook (window-setup . maximize-frame))
