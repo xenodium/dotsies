@@ -15,11 +15,15 @@
 (defun ar/misc-financial-times-lookup-symbol ()
   "Look up tearsheet for symbol at Financial Times."
   (interactive)
-  (ivy-read "Symbol: " ar/misc-financial-symbols
-            :action (lambda (item)
-                      (cl-assert (consp item) nil "List items must be a cons.")
-                      (browse-url (format "https://markets.ft.com/data/funds/tearsheet/charts?s=%s"
-                                          (cdr item))))))
+  (let ((item (assoc (completing-read "Symbol: "
+                                      (completion-table-with-metadata
+                                       ar/misc-financial-symbols
+                                       '((display-sort-function . identity) (cycle-sort-function . identity)))
+                                      nil t)
+                     ar/misc-financial-symbols)))
+    (cl-assert (consp item) nil "List items must be a cons.")
+    (browse-url (format "https://markets.ft.com/data/funds/tearsheet/charts?s=%s"
+                        (cdr item)))))
 
 ;; From https://www.reddit.com/r/emacs/comments/b058f8/weekly_tipstricketc_thread/eilbynr
 (defun ar/misc-diff-last-2-yanks ()

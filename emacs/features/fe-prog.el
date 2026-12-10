@@ -1,11 +1,10 @@
 ;;; -*- lexical-binding: t; -*-
 
 (use-package sh-script
-  :after ivy
   :bind (:map
          sh-mode-map
          ("C-c C-c" . ar/compile)
-         ("C-c C-r" . ivy-resume)))
+         ("C-c C-r" . vertico-repeat)))
 
 (use-package lisp
   :bind (:map

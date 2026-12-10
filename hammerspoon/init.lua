@@ -200,7 +200,7 @@ end
 
 function searchEmacsOrgShortLinks()
    appRequestingEmacs = hs.application.frontmostApplication()
-   emacsExecute(false, "(ar/modal-ivy-search-short-links)")
+   emacsExecute(false, "(ar/modal-search-short-links)")
    activateFirstOf({
          {
             bundleID="org.gnu.Emacs",

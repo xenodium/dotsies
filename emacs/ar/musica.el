@@ -102,32 +102,43 @@
   (let* ((c1-width (round (* (- (window-width) 9) 0.4)))
          (c2-width (round (* (- (window-width) 9) 0.3)))
          (c3-width (- (window-width) 9 c1-width c2-width)))
-    (ivy-read "Play: " (mapcar
-                        (lambda (track)
-                          (let-alist track
-                            (cons (format "%s   %s   %s"
-                                          (truncate-string-to-width
-                                           (or .tags.title
-                                               (file-name-base .filename)
-                                               "No title") c1-width nil ?\s "…")
-                                          (truncate-string-to-width (propertize (or .tags.artist "")
-                                                                                'face '(:foreground "yellow")) c2-width nil ?\s "…")
-                                          (truncate-string-to-width
-                                           (propertize (or .tags.album "")
-                                                       'face '(:foreground "cyan1")) c3-width nil ?\s "…"))
-                                  track)))
-                        (musica--index))
-              :action (lambda (selection)
-                        (let-alist (cdr selection)
-                          (process-lines "pytunes" "play" .filename)
-                          (message "Playing: %s [%s] %s"
-                                   (or .tags.title
-                                       (file-name-base .filename)
-                                       "No title")
-                                   (or .tags.artist
-                                       "No artist")
-                                   (or .tags.album
-                                       "No album")))))))
+    (musica--read "Play: " (mapcar
+                            (lambda (track)
+                              (let-alist track
+                                (cons (format "%s   %s   %s"
+                                              (truncate-string-to-width
+                                               (or .tags.title
+                                                   (file-name-base .filename)
+                                                   "No title") c1-width nil ?\s "…")
+                                              (truncate-string-to-width (propertize (or .tags.artist "")
+                                                                                    'face '(:foreground "yellow")) c2-width nil ?\s "…")
+                                              (truncate-string-to-width
+                                               (propertize (or .tags.album "")
+                                                           'face '(:foreground "cyan1")) c3-width nil ?\s "…"))
+                                      track)))
+                            (musica--index))
+                  :action (lambda (selection)
+                            (let-alist (cdr selection)
+                              (process-lines "pytunes" "play" .filename)
+                              (message "Playing: %s [%s] %s"
+                                       (or .tags.title
+                                           (file-name-base .filename)
+                                           "No title")
+                                       (or .tags.artist
+                                           "No artist")
+                                       (or .tags.album
+                                           "No album")))))))
+
+(defun musica--read (prompt candidates &rest args)
+  "Pick from CANDIDATES (in their order) and call ARGS' :action with it.
+CANDIDATES is an alist of (display . track)."
+  (let ((selection (assoc (completing-read prompt
+                                           (completion-table-with-metadata
+                                            candidates
+                                            '((display-sort-function . identity) (cycle-sort-function . identity)))
+                                           nil t)
+                          candidates)))
+    (funcall (plist-get args :action) selection)))
 
 (defun musica--index ()
   (with-temp-buffer

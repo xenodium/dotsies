@@ -42,7 +42,7 @@
   (org-lowest-priority ?D)
   (org-default-priority ?D) ;; Ensures unset tasks have low priority.
   (org-fontify-done-headline t)
-  (org-outline-path-complete-in-steps nil) ;; No need to generate in steps (I use a ivy).
+  (org-outline-path-complete-in-steps nil) ;; No need to generate in steps (I use vertico).
   (org-priority-faces '((?A . "#ff2600")
                         (?B . "#ff5900")
                         (?C . "#ff9200")
@@ -186,14 +186,12 @@ With PREFIX, create a new org scratch buffer."
     (org-link-set-parameters
      "file"
      :follow (lambda (fpath)
-               (ivy-read (format "%s: " (file-name-nondirectory fpath))
-                         `(("Open" . (lambda ()
-                                       (find-file ,fpath)))
-                           ("Reveal" . (lambda ()
-                                         (dired (file-name-directory ,fpath))
-                                         (re-search-forward (file-name-nondirectory ,fpath)))))
-                         :action (lambda (item)
-                                   (funcall (cdr item)))))))
+               (pcase (completing-read (format "%s: " (file-name-nondirectory fpath))
+                                       '("Open" "Reveal") nil t)
+                 ("Open" (find-file fpath))
+                 ("Reveal"
+                  (dired (file-name-directory fpath))
+                  (re-search-forward (regexp-quote (file-name-nondirectory fpath))))))))
 
   (use-package org-indent
     :hook ((org-mode . org-indent-mode)))
@@ -1187,3 +1185,8 @@ If VANILLA is non-nil, run the standard `org-capture'."
     "Capture a Journelly entry."
     (interactive)
     (org-capture nil "j")))
+
+(use-package ar-org
+  :commands (ar/org-add-backlog-link
+             ar/org-add-bookmark-dwim
+             ar/org-my-todos))

@@ -1,11 +1,13 @@
 ;;; -*- lexical-binding: t; -*-
 
-;; Search for things modally, using ivy.
-(use-package modal-ivy
+;; Search for things modally, using completing-read.
+(use-package ar-modal
   ;; Need these accessible outside Emacs.
-  :commands (ar/modal-ivy-search-org-links
-             ar/modal-ivy-search-short-links
-             ar/modal-ivy-clipboard
+  :commands (ar/modal-search-org-links
+             ar/modal-search-short-links
+             ar/modal-clipboard
+             ar/modal-reload-bookmarks
+             ar/modal--bookmarks
              ar/hammerspoon-org-modal-add-todo)
   :config
   ;; Add TODOs modally.

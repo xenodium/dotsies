@@ -17,7 +17,7 @@
 
   (yas-reload-all))
 
-;; Displays yasnippet previous inline when cycling through results.
-(use-package ivy-yasnippet
+;; Pick snippets via completing-read (M-. previews expansion inline).
+(use-package consult-yasnippet
   :ensure t
-  :commands ivy-yasnippet)
+  :commands consult-yasnippet)

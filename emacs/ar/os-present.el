@@ -32,9 +32,10 @@
                              '((minibuffer . only)))))
           (frame (make-frame options)))
      (select-frame-set-input-focus frame)
-     (set-face-attribute 'ivy-current-match frame
-                         :background "#2a2a2a"
-                         :foreground 'unspecified)
+     (when (facep 'vertico-current)
+       (set-face-attribute 'vertico-current frame
+                           :background "#2a2a2a"
+                           :foreground 'unspecified))
      (with-selected-frame frame
        (unless ,minibuffer-only
          (switch-to-buffer buffer))
@@ -51,10 +52,34 @@
                    (kill-buffer buffer)))
          ,@body))))
 
+(defun os-present--read (prompt candidates &optional lines-per-candidate)
+  "Read with PROMPT from CANDIDATES (in their order) in a present frame.
+LINES-PER-CANDIDATE is how many lines each candidate is displayed
+with (default 1), so the frame is filled without overflowing.
+Returns the original (propertized) candidate."
+  (car (member (minibuffer-with-setup-hook
+                   (lambda ()
+                     (when (and lines-per-candidate (> lines-per-candidate 1))
+                       ;; Count in pixels, as `frame-height' ignores `line-spacing'.
+                       (setq-local vertico-count
+                                   (max 1 (/ (1- (/ (window-body-height (minibuffer-window) t)
+                                                    (default-line-height)))
+                                             lines-per-candidate)))))
+                 (completing-read prompt
+                                  (completion-table-with-metadata
+                                   candidates
+                                   '((display-sort-function . identity)
+                                     (cycle-sort-function . identity)))
+                                  nil t))
+               candidates)))
+
 (defun os-present-clipboard-manager ()
   "Search all my org links."
   (os-present "*OS Copy*" t t
-              (let ((selection (completing-read "Copy: " kill-ring nil t))
+              (let ((selection (os-present--read
+                                "Copy: "
+                                (seq-remove #'string-empty-p
+                                            (delete-dups (mapcar #'substring-no-properties kill-ring)))))
                     (select-enable-clipboard t))
                 (call-process "/Applications/Hammerspoon.app/Contents/Frameworks/hs/hs"
                               nil 0 nil
@@ -65,13 +90,8 @@
 (defun os-present-my-org-links ()
   "Search all my org links."
   (os-present "*OS bookmarks*" t t
-              (let ((selection (completing-read "Open bookmark: "
-                                                (if ar/modal-ivy--bookmarks-source
-                                                    ar/modal-ivy--bookmarks-source
-                                                  (setq ar/modal-ivy--bookmarks-source
-                                                        (ar/modal-ivy--load-bookmarks-source))
-                                                  ar/modal-ivy--bookmarks-source)
-                                                nil t))
+              (let ((selection (os-present--read "Open bookmark: "
+                                                 (ar/modal--bookmarks)))
                     (select-enable-clipboard t))
                 (browse-url (get-text-property 0 'url selection)))))
 
@@ -89,8 +109,12 @@
                  ;; TODO: Text like "*scratch*" breaks title. Handle it.
                  (title (substring-no-properties (or (seq-first content) raw-link))))
             (when (or (string-equal link-type "https") (string-equal link-type "http"))
+              ;; Vertico flattens newlines in candidates (shown as ↲),
+              ;; but not in display properties. The url remains part
+              ;; of the candidate text, so it's still searchable.
               (push (concat (propertize title 'url raw-link)
-                            (propertize (format "\n%s\n" raw-link)
+                            (propertize (concat " " raw-link)
+                                        'display (format "\n%s\n" raw-link)
                                         'face 'whitespace-space))
                     links))))
         nil nil 'link)

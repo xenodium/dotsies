@@ -395,6 +395,148 @@ HTTPS Is Easy | Irreal => HTTPS Is Easy (Irreal)"
   (org-show-subtree)
   (recenter-top-bottom 3))
 
+;; Bookmarks, backlog and TODO pickers (formerly ar-ivy-org.el).
+
+(declare-function org-link-resolved-clipboard-url-or-title "org-link")
+(declare-function org-link-url "org-link")
+(declare-function org-link-title "org-link")
+
+(defun ar/org--read (prompt items action)
+  "Pick from ITEMS (in their order) with PROMPT and call ACTION with it.
+ITEMS is an alist of (text . value).  ACTION receives the (text . value)."
+  (funcall action
+           (assoc (completing-read prompt
+                                   (completion-table-with-metadata
+                                    items
+                                    '((display-sort-function . identity)
+                                      (cycle-sort-function . identity)))
+                                   nil t)
+                  items)))
+
+(defun ar/org-add-bookmark-dwim ()
+  "Add a bookmark or TODO to backlog from clipboard."
+  (interactive)
+  (require 'org-link)
+  (org-link-resolved-clipboard-url-or-title
+   (lambda (link)
+     (ar/org--read "Save to: "
+                       (ar/org--blog-items "~/stuff/active/blog/index.org" "\\(bookmarks\\)\\|\\(backlog\\)")
+                       (lambda (selection)
+                         (let ((breadcrumb-marker (point-marker))
+                               (category (car selection))
+                               (marker (cdr selection)))
+                           (switch-to-buffer (marker-buffer marker))
+                           (widen)
+                           (goto-char (marker-position marker))
+                           (org-show-context)
+                           (re-search-backward "^\\*+ " nil t)
+                           (org-show-entry)
+                           (org-show-subtree)
+                           (org-end-of-meta-data t)
+
+                           (cond ((s-matches-p "Bookmarks" category)
+                                  (if (org-link-url link)
+                                      (insert (format "- [[%s][%s]].\n" (org-link-url link) (org-link-title link)))
+                                    (insert (format "- %s.\n" (read-string "Bookmark: " (org-link-title link)))))
+                                  (org-sort-list nil ?a)
+
+                                  ;; Remove duplicates after inserting new one.
+                                  (let ((begin (org-in-item-p)))
+                                    (cl-assert begin nil "Not in list")
+                                    (goto-char begin)
+                                    (let* ((struct (org-list-struct))
+                                           (prevs (org-list-prevs-alist struct)))
+                                      (delete-duplicate-lines (org-list-get-list-begin begin struct prevs)
+                                                              (org-list-get-list-end begin struct prevs)))))
+                                 ((s-matches-p "backlog" category)
+                                  (org-insert-heading)
+                                  (if (org-link-url link)
+                                      (insert (format "TODO [[%s][%s]]." (org-link-url link) (org-link-title link)))
+                                    (insert (format "TODO %s." (read-string "TODO: " (org-link-title link)))))
+                                  (ar/org-timestamp-at-point)))
+
+                           (ar/org-timestamp-at-point)
+
+                           (hide-other)
+                           (save-buffer)
+                           (switch-to-buffer (marker-buffer breadcrumb-marker))
+                           (message "Added \"%s\" to \"%s\"" (org-link-title link) category)))))))
+
+(defun ar/org-add-backlog-link ()
+  "Add a link to blog."
+  (interactive)
+  (ar/org-add-backlog-url (if (string-match-p "^http" (current-kill 0))
+                                  (current-kill 0)
+                                (read-string "URL: "))))
+
+(defun ar/org-add-backlog-url (url)
+  "Add a bookmark to blog."
+  (org-cliplink-retrieve-title
+   url
+   (lambda (url description)
+     (setq description
+           (ar/org--preprocess-url-title
+            (read-string "Description: " description)))
+     (ar/org--read "Heading: "
+                       (ar/org--blog-items "~/stuff/active/blog/index.org" "backlog")
+                       (lambda (item)
+                         (let ((breadcrumb-marker (point-marker))
+                               (marker (cdr item)))
+
+                           (save-excursion
+                             (save-restriction
+                               (switch-to-buffer (marker-buffer marker))
+                               (widen)
+                               (goto-char (marker-position marker))
+                               (org-show-context)
+                               (re-search-backward "^\\*+ " nil t)
+                               (org-show-entry)
+
+                               (org-show-subtree)
+                               (org-end-of-meta-data t)
+                               (org-insert-heading)
+
+                               (insert (format "TODO [[%s][%s]]." url description))
+                               (ar/org-timestamp-at-point)
+                               (save-buffer)
+
+                               (switch-to-buffer (marker-buffer breadcrumb-marker)))))
+                         (message "Added: \"%s\"" url))))))
+
+
+(defun ar/org--blog-items (filename needle)
+  (sort
+   (mapcar (lambda (item)
+             ;;  * [2014-07-13 Sun] [[#emacs-meetup][#]] Emacs London meetup bookmarks
+             ;; <------------ remove ------------------>
+             (let* ((text (replace-regexp-in-string ".*#\\]\\] " ""
+                                                    (car item)))
+                    (text-no-properties (substring-no-properties text)))
+               (setcar item text-no-properties)
+               item))
+           (ar/org-get-headings-in-file filename needle))
+   (lambda (a b)
+     (string< (car a) (car b)))))
+
+(defun ar/org-my-todos ()
+  "Navigate to TODO or mark as done."
+  (interactive)
+  (ar/org--read "TODOs: "
+                    (sort
+                     (mapcar (lambda (item)
+                               ;;  ********* TODO Emacs London meetup bookmarks
+                               ;; <--- remove --->
+                               (cons (substring (replace-regexp-in-string "[* ]*TODO[ ]*" ""
+                                                                          (car item)))
+                                     (cdr item)))
+                             (ar/org-get-headings-in-file (ar/org-get-daily-file-path) "TODO"))
+                     (lambda (a b)
+                       (string< (car a) (car b))))
+                    (lambda (item)
+                      (let ((marker (cdr item)))
+                        (org-goto-marker-or-bmk marker)
+                        (org-show-siblings)))))
+
 (provide 'ar-org)
 
 ;;; ar-org.el ends here

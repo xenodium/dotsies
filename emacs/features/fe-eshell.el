@@ -59,11 +59,10 @@
 
       (if (< emacs-major-version 28)
           (bind-keys :map eshell-mode-map
-                     ("M-r" . ar/eshell-counsel-history))
+                     ("M-r" . ar/eshell-history))
         (bind-keys :map eshell-hist-mode-map
-                   ("M-r" . ar/eshell-counsel-history))))
+                   ("M-r" . ar/eshell-history))))
     :config
-    (require 'counsel)
     ;; Use native 'sudo', system sudo asks for password every time.
     (require 'em-tramp)
 
@@ -237,18 +236,12 @@ So if we're connected with sudo to 'remotehost'
     ;; http://mbork.pl/2018-06-10_Git_diff_in_Eshell
     (setenv "PAGER" "cat")
 
-    (defun ar/eshell-counsel-history ()
+    (defun ar/eshell-history ()
+      "Pick a command from history (filtered by current input) and run it."
       (interactive)
-      (let ((history eshell-history-ring)
-            (selection nil))
-        (with-temp-buffer
-          (setq eshell-history-ring history)
-          (counsel-esh-history)
-          (setq selection (buffer-string)))
-        (goto-char eshell-last-output-end)
-        (delete-region eshell-last-output-end (line-end-position))
-        (insert selection)
-        (eshell-send-input nil t)))
+      (goto-char (point-max))
+      (consult-history)
+      (eshell-send-input nil t))
 
     (defun ar/eshell-cd-to-parent (projectile-root-p)
       "Change directory to parent. With prefix PROJECTILE-ROOT, change to projectile root dir."

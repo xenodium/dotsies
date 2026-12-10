@@ -21,7 +21,7 @@
 
   (defhydra hydra-search (:color blue)
     "search"
-    ("d" ar/counsel-ag "search directory")
+    ("d" ar/consult-rg "search directory")
     ("a" ar/find-all-dired-current-dir "find all files")
     ("f" ar/counsel-find "find files")
     ("m" mu4e-headers-search "search email")
@@ -30,7 +30,7 @@
   (defhydra hydra-quick-insert (:color blue)
     "
 Quick insert: _w_eb bookmark or backlog"
-    ("w" ar/ivy-org-add-bookmark-dwim nil)
+    ("w" ar/org-add-bookmark-dwim nil)
     ("q" nil nil :color blue))
 
   (defun ar/hydra-open-dwim ()

@@ -13,7 +13,8 @@
 
 (ar/init--idle-load "~/.emacs.d/features/fe-core")
 (ar/init--idle-load "~/.emacs.d/features/fe-files")
-(ar/init--idle-load "~/.emacs.d/features/fe-ivy")
+;; (ar/init--idle-load "~/.emacs.d/features/fe-ivy")
+(ar/init--idle-load "~/.emacs.d/features/fe-vertico")
 
 (ar/init--idle-load "~/.emacs.d/features/fe-company")
 (ar/init--idle-load "~/.emacs.d/features/fe-eshell") ;; depends on company

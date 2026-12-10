@@ -150,7 +150,6 @@ Repeated invocations toggle between the two most recently open buffers."
   (use-package dumb-jump
     :ensure t
     :validate-custom
-    (dumb-jump-selector 'ivy)
     (dumb-jump-force-searcher 'rg)
     (dumb-jump-max-find-time 5)
     :config
