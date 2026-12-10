@@ -285,7 +285,10 @@ INITIAL is the initial minibuffer input."
     "Window configuration before `ar/consult-rg-export'.")
 
   (defun ar/consult-rg-export ()
-    "Export results to an editable grep buffer (via wgrep)."
+    "Export results to an editable grep buffer (via wgrep).
+
+Like `read-only-mode' (\\[read-only-mode]) in dired, which switches
+to editable wdired."
     (interactive)
     (setq ar/consult-rg--win-config (current-window-configuration))
     (add-hook 'embark-after-export-hook #'ar/consult-rg--after-export)
@@ -301,7 +304,7 @@ INITIAL is the initial minibuffer input."
   (defvar-keymap ar/consult-rg-map
     :doc "Keymap active while in `consult-ripgrep' and `consult-grep'."
     "C-x C-f" #'ar/consult-rg-change-directory
-    "C-c C-e" #'ar/consult-rg-export)
+    "C-x C-q" #'ar/consult-rg-export)
 
   (consult-customize consult-ripgrep consult-grep :keymap ar/consult-rg-map))
 
