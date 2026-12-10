@@ -270,14 +270,21 @@ INITIAL is the initial minibuffer input."
     ;; Prefix consumed here. Prevent consult from also using it.
     (let ((current-prefix-arg nil))
       (if (executable-find "rg")
+          ;; Pre-fill an (editable) rg file filter after the search
+          ;; pattern, leaving point before it. For example:
+          ;;
+          ;;   #needle --glob !*.min.js
           (minibuffer-with-setup-hook
               (:append (lambda ()
                          ;; Installed here, as `consult-customize' keymaps
                          ;; only apply when `this-command' is the consult
                          ;; command (not wrappers or hydra heads).
                          (use-local-map (make-composed-keymap ar/consult-rg-map
-                                                              (current-local-map)))))
-            (consult-ripgrep ar/consult-rg--default-location initial))
+                                                              (current-local-map)))
+                         (unless initial
+                           (goto-char (1+ (minibuffer-prompt-end))))))
+            (consult-ripgrep ar/consult-rg--default-location
+                             (or initial "# --glob **")))
         (consult-grep ar/consult-rg--default-location initial))))
 
   (defun ar/consult-rg-change-directory ()
