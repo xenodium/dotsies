@@ -317,21 +317,7 @@ to editable wdired."
   :ensure t
   :bind (("C-." . embark-act)
          :map minibuffer-local-map
-         ("C-c C-e" . embark-export))
-  :config
-  (defun ar/consult-grep-insert-stripped (item)
-    "Insert grep ITEM without file info.
-
-\"some-file.el:43:  gimme this text only\"
-=> \"  gimme this text only\""
-    (insert (replace-regexp-in-string "^[^:]+:[^:]+:" "" item)))
-
-  (defvar-keymap ar/embark-consult-grep-map
-    :doc "Embark actions for `consult-grep' candidates."
-    :parent embark-general-map
-    "i" #'ar/consult-grep-insert-stripped)
-
-  (add-to-list 'embark-keymap-alist '(consult-grep ar/embark-consult-grep-map)))
+         ("C-c C-e" . embark-export)))
 
 (use-package embark-consult
   :ensure t
