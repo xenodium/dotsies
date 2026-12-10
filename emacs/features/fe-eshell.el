@@ -173,8 +173,7 @@
     (defalias 'eshell/range #'number-sequence)
     (defalias 'range #'number-sequence)
 
-    (use-package pcmpl-git
-      :ensure t)
+    (use-package pcmpl-git)
 
     (use-package pcmpl-args
       :ensure t)
