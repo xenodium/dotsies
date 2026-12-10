@@ -11,7 +11,6 @@
 (require 'f)
 (require 'filenotify)
 (require 'ht)
-(require 'ivy)
 (require 'subr-x)
 
 (defvar danny-monitor-dir-path "~/Downloads" "Directory path to monitor.")
@@ -72,6 +71,9 @@ For example \"crdownload$\" and \"part$\".")
   "Base frame parameters.")
 
 (defvar danny--active-frame nil "Active danny frame")
+
+(defvar danny--prefix-arg nil
+  "Prefix argument used to exit the last framed read (ie. C-u RET).")
 
 (defun danny-stop-monitoring ()
   (interactive)
@@ -207,9 +209,9 @@ For example \"crdownload$\" and \"part$\".")
 (defun danny--choose-action (fpath)
   (if danny--active-frame
       (danny--log "Ignoring download (%s), there's an existing session." fpath)
-    (danny--framed-ivy-read
+    (danny--framed-read
      (list
-      (make-danny--framed-ivy-source
+      (make-danny--framed-source
        :prompt (format "Action on (%s): " (f-filename fpath))
        :collection (lambda ()
                      (-concat
@@ -217,7 +219,7 @@ For example \"crdownload$\" and \"part$\".")
                        (cons "Open" (lambda ()
                                       (unless (f-exists-p fpath)
                                         (error "File not found: %s" fpath))
-                                      (if ivy-current-prefix-arg
+                                      (if danny--prefix-arg
                                           (shell-command (format "open \"%s\"" fpath))
                                         (x-focus-frame nil)
                                         (find-file fpath))))
@@ -236,7 +238,7 @@ For example \"crdownload$\" and \"part$\".")
                                                                        (f-filename fpath))))
                                                 (rename-file fpath
                                                              dst-fpath t)
-                                                (if ivy-current-prefix-arg
+                                                (if danny--prefix-arg
                                                     (shell-command (format "open \"%s\"" dst-fpath))
                                                   (x-focus-frame nil)
                                                   (find-file dst-fpath))))))
@@ -255,9 +257,9 @@ For example \"crdownload$\" and \"part$\".")
   "Handle new file created at FILE-PATH."
   (let ((unwind (lambda ()
                   (danny--kill-active-frame))))
-    (danny--framed-ivy-read
+    (danny--framed-read
      (-concat (list
-               (make-danny--framed-ivy-source
+               (make-danny--framed-source
                 :prompt (format "Save in Recent (%s): " (f-filename file-path))
                 :action (danny--create-move-action-fun file-path)
                 :collection (lambda ()
@@ -265,7 +267,7 @@ For example \"crdownload$\" and \"part$\".")
                 :unwind unwind))
               (-map
                (lambda (root)
-                 (make-danny--framed-ivy-source
+                 (make-danny--framed-source
                   :prompt (format "Save in \"%s\" (%s): "
                                   (danny-destination-root-name root)
                                   (f-filename file-path))
@@ -280,60 +282,76 @@ For example \"crdownload$\" and \"part$\".")
                danny-destination-roots)))))
 
 (cl-defstruct
-    danny--framed-ivy-source
+    danny--framed-source
   prompt
   collection
   action
   unwind)
 
-(cl-defun danny--framed-ivy-read (sources &key index initial-input)
-  (let ((kmap (make-sparse-keymap))
-        (source))
-    (cl-assert (> (length sources) 0))
-    (when (null index)
-      (setq index 0))
-    (setq source (nth index sources))
+(cl-defun danny--framed-read (sources &key index initial-input)
+  "Read from one of SOURCES in a frame, starting with the one at INDEX.
+<left> and <right> switch between SOURCES, keeping the INITIAL-INPUT."
+  (cl-assert (> (length sources) 0))
+  (let* ((index (or index 0))
+         (switch (catch 'danny--switch
+                   (danny--framed-read-source (nth index sources)
+                                              :index index
+                                              :count (length sources)
+                                              :initial-input initial-input)
+                   nil)))
+    (when switch
+      (danny--framed-read sources
+                          :index (car switch)
+                          :initial-input (cdr switch)))))
+
+(cl-defun danny--framed-read-source (source &key index count initial-input)
+  "Read from SOURCE in a frame.
+INDEX and COUNT are used to switch to adjacent sources.
+INITIAL-INPUT is inserted in the minibuffer."
+  (let* ((kmap (make-sparse-keymap))
+         (collection (funcall (danny--framed-source-collection source)))
+         (lines-count (+ (length (s-split "\n" (danny--framed-source-prompt source)))
+                         (length collection))))
     (define-key kmap (kbd "<right>") (lambda ()
                                        (interactive)
-                                       (ivy-quit-and-run (danny--framed-ivy-read sources
-                                                                                 :index (if (>= (1+ index)
-                                                                                                (length sources))
-                                                                                            0
-                                                                                          (1+ index))
-                                                                                 :initial-input ivy-text))))
+                                       (throw 'danny--switch
+                                              (cons (mod (1+ index) count)
+                                                    (minibuffer-contents-no-properties)))))
     (define-key kmap (kbd "<left>") (lambda ()
                                       (interactive)
-                                      (ivy-quit-and-run (danny--framed-ivy-read sources
-                                                                                :index (if (< (1- index)
-                                                                                              0)
-                                                                                           (1- (length sources))
-                                                                                         (1- index))
-                                                                                :initial-input ivy-text))))
-    (let* ((collection (funcall (danny--framed-ivy-source-collection source)))
-           (lines-count (+ (length (s-split "\n" (danny--framed-ivy-source-prompt source)))
-                           (length collection))))
-      (danny--kill-active-frame)
-
-      (setq danny--active-frame
-            (make-frame
-             (-concat danny--base-frame-params
-                      (list (cons 'height (min (+ 2 lines-count)
-                                               25))
-                            ;; Calculate a sensible width, based on longest path or prompt.
-                            (cons 'width (max (+ 10 (length (danny--framed-ivy-source-prompt source)))
-                                              (+ 10 (danny--longest-line-length collection))))))))
-      (x-focus-frame danny--active-frame)
-      (ivy-read (danny--framed-ivy-source-prompt source)
-                collection
-                :require-match t
-                :update-fn (lambda ()
-                             ;; Forcing redisplay works around "Open" source not shown
-                             ;; after having visited other sources (left/right keys).
-                             (redisplay))
-                :action (danny--framed-ivy-source-action source)
-                :initial-input initial-input
-                :unwind (danny--framed-ivy-source-unwind source)
-                :keymap kmap))))
+                                      (throw 'danny--switch
+                                             (cons (mod (1- index) count)
+                                                   (minibuffer-contents-no-properties)))))
+    (danny--kill-active-frame)
+    (setq danny--active-frame
+          (make-frame
+           (-concat danny--base-frame-params
+                    (list (cons 'height (min (+ 2 lines-count)
+                                             25))
+                          ;; Calculate a sensible width, based on longest path or prompt.
+                          (cons 'width (max (+ 10 (length (danny--framed-source-prompt source)))
+                                            (+ 10 (danny--longest-line-length collection))))))))
+    (x-focus-frame danny--active-frame)
+    (setq danny--prefix-arg nil)
+    (unwind-protect
+        (let ((choice (minibuffer-with-setup-hook
+                          (lambda ()
+                            (use-local-map (make-composed-keymap kmap (current-local-map)))
+                            (setq-local vertico-count (min lines-count 23))
+                            (add-hook 'minibuffer-exit-hook
+                                      (lambda ()
+                                        (setq danny--prefix-arg current-prefix-arg))
+                                      nil t))
+                        (completing-read (danny--framed-source-prompt source)
+                                         (completion-table-with-metadata
+                                          collection
+                                          '((display-sort-function . identity)
+                                            (cycle-sort-function . identity)))
+                                         nil t initial-input))))
+          ;; Collection items may be text or cons of text and function.
+          (funcall (danny--framed-source-action source)
+                   (or (assoc choice collection) choice)))
+      (funcall (danny--framed-source-unwind source)))))
 
 (defun danny--read-string (prompt default width)
   (let* ((input)
