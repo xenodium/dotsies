@@ -63,7 +63,6 @@
 (ar/init--idle-load "~/.emacs.d/features/fe-lua")
 (ar/init--idle-load "~/.emacs.d/features/fe-misc")
 (ar/init--idle-load "~/.emacs.d/features/fe-javascript")
-(ar/init--idle-load "~/.emacs.d/features/fe-tags")
 (ar/init--idle-load "~/.emacs.d/features/fe-media")
 (ar/init--idle-load "~/.emacs.d/features/fe-calendar")
 (ar/init--idle-load "~/.emacs.d/features/fe-llm")
