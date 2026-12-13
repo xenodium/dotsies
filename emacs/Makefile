@@ -25,28 +25,6 @@ yasxcode:
 	mkdir -p ~/.emacs.d/yasnippets
 	cd yasnippets/personal && python ../generate-xcode-yasnippets.py
 
-local_path := ~/local
-ifeq ($(shell uname), Darwin)
-  local_path := ~/homebrew
-endif
-rtags:
-	rm -rf ~/.emacs.d/local/rtags
-	git clone https://github.com/xenodium/rtags.git ~/.emacs.d/local/rtags
-	cd ~/.emacs.d/local/rtags && git submodule init && git submodule update
-	cd ~/.emacs.d/local/rtags && cmake . && make
-
-rtags_setup:
-	ln -s ~/.emacs.d/local/rtags/bin/gcc-rtags-wrapper.sh $(local_path)/bin/gcc
-	ln -s ~/.emacs.d/local/rtags/bin/gcc-rtags-wrapper.sh $(local_path)/bin/c++
-	ln -s ~/.emacs.d/local/rtags/bin/gcc-rtags-wrapper.sh $(local_path)/bin/cc
-	ln -s ~/.emacs.d/local/rtags/bin/gcc-rtags-wrapper.sh $(local_path)/bin/g++
-
-rtags_reset:
-	rm -f $(local_path)/bin/gcc
-	rm -f $(local_path)/bin/c++
-	rm -f $(local_path)/bin/cc
-	rm -f $(local_path)/bin/g++
-
 ycmd_install:
 	rm -rf ~/.emacs.d/local/ycmd
 	git clone https://github.com/xenodium/ycmd.git ~/.emacs.d/local/ycmd
