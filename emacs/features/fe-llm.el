@@ -24,6 +24,9 @@
     ((agent-shell-prefer-viewport-interaction nil)
      (agent-shell-session-strategy 'prompt))
     :config
+    (setq agent-shell-preferred-agent-config 'claude-code)
+    (setq agent-shell-elicitation--experimental-feature-enabled t)
+    (setq agent-shell-context-sources '(files region error))
     (setq agent-shell-session-restore-verbosity 'first-last)
     (setq agent-shell-google-authentication
           (agent-shell-google-make-authentication
