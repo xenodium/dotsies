@@ -195,6 +195,22 @@ Patch .bash_profile and .bashrc.
 #+end_src
 
 * Karabiner
+
+The profile-wide =simple_modifications= (caps_lock → none, left_option →
+left_control, left_command → left_option) are for the MacBook keyboard.
+
+The Keychron K3 Pro (vendor 13364, product 563) reports as both keyboard
+and pointing device, which Karabiner doesn't take over by default. Its
+=devices= entry sets ="ignore": false= so the complex modifications
+(e.g. C-g → Esc, which Spotlight needs) apply to it. Its identifiers
+must match exactly, including =is_pointing_device=, or the entry is
+silently skipped.
+
+Once taken over, the profile-wide remaps would also hit the Keychron, so
+its entry maps caps_lock, left_command and left_option to themselves.
+Device-level remaps override profile-level ones, so this keeps the
+Keychron's keys as-is.
+
 #+begin_src json :mkdirp yes :tangle ~/.config/karabiner/karabiner.json
   {
       "global": {
@@ -406,7 +422,31 @@ Patch .bash_profile and .bashrc.
                     }
                   ]
               },
-              "devices": [],
+              "devices": [
+                  {
+                      "identifiers": {
+                          "is_keyboard": true,
+                          "is_pointing_device": true,
+                          "product_id": 563,
+                          "vendor_id": 13364
+                      },
+                      "ignore": false,
+                      "simple_modifications": [
+                          {
+                              "from": { "key_code": "caps_lock" },
+                              "to": [ { "key_code": "caps_lock" } ]
+                          },
+                          {
+                              "from": { "key_code": "left_command" },
+                              "to": [ { "key_code": "left_command" } ]
+                          },
+                          {
+                              "from": { "key_code": "left_option" },
+                              "to": [ { "key_code": "left_option" } ]
+                          }
+                      ]
+                  }
+              ],
               "fn_function_keys": [],
               "name": "Emacs life",
               "parameters": {
