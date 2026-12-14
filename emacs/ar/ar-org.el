@@ -420,7 +420,7 @@ ITEMS is an alist of (text . value).  ACTION receives the (text . value)."
   (org-link-resolved-clipboard-url-or-title
    (lambda (link)
      (ar/org--read "Save to: "
-                       (ar/org--blog-items "~/stuff/active/blog/index.org" "\\(bookmarks\\)\\|\\(backlog\\)")
+                       (ar/org--blog-items "~/stuff/projects/blog/index.org" "\\(bookmarks\\)\\|\\(backlog\\)")
                        (lambda (selection)
                          (let ((breadcrumb-marker (point-marker))
                                (category (car selection))
@@ -478,7 +478,7 @@ ITEMS is an alist of (text . value).  ACTION receives the (text . value)."
            (ar/org--preprocess-url-title
             (read-string "Description: " description)))
      (ar/org--read "Heading: "
-                       (ar/org--blog-items "~/stuff/active/blog/index.org" "backlog")
+                       (ar/org--blog-items "~/stuff/projects/blog/index.org" "backlog")
                        (lambda (item)
                          (let ((breadcrumb-marker (point-marker))
                                (marker (cdr item)))

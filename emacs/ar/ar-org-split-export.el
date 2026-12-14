@@ -14,12 +14,12 @@
 
 (defun ar/org-split-export ()
   (with-current-buffer (find-file-noselect (expand-file-name
-                                            "~/stuff/active/blog/index.org"))
+                                            "~/stuff/projects/blog/index.org"))
     (org-element-map (org-element-parse-buffer 'headline)
         'headline
       (lambda (headline)
         (when (org-element-property :CUSTOM_ID headline)
-          (ar/org-split-export-headline (expand-file-name "~/stuff/active/blog/index.org")
+          (ar/org-split-export-headline (expand-file-name "~/stuff/projects/blog/index.org")
                                         (ar/org-split-export--parse-headline-title
                                          (org-element-property :raw-value headline))
                                         (org-element-property :CUSTOM_ID headline)
@@ -61,7 +61,7 @@
                                  " --batch -Q"
                                  " -l "(expand-file-name "~/.emacs.d/local/ar-org-export-init.el")
                                  (format " --execute '(ar/org-split-export-headline \"%s\" \"%s\" \"%s\" %d t)'"
-                                         (expand-file-name "~/stuff/active/blog/index.org")
+                                         (expand-file-name "~/stuff/projects/blog/index.org")
                                          ;; TODO: Remove this param and let ar/org-split-export-headline get the value.
                                          (s-replace "'" ""
                                                     (ar/org-split-export--parse-headline-title
@@ -75,7 +75,7 @@
   (interactive)
   (let ((headline (ar/org-element-at-heading-1)))
     (cl-assert (eq major-mode 'org-mode))
-    (ar/org-split-export-headline (expand-file-name "~/stuff/active/blog/index.org")
+    (ar/org-split-export-headline (expand-file-name "~/stuff/projects/blog/index.org")
                                   (ar/org-split-export--parse-headline-title
                                    (org-element-property :raw-value headline))
                                   (org-element-property :CUSTOM_ID headline)

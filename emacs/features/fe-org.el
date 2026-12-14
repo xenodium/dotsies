@@ -288,7 +288,7 @@ With prefix, don't confirm text."
       (let ((fpaths '())
             (fpath))
         (with-current-buffer (find-file-noselect (expand-file-name
-                                                  "~/stuff/active/blog/index.org"))
+                                                  "~/stuff/projects/blog/index.org"))
           (org-element-map (org-element-parse-buffer 'headline)
               'headline
             (lambda (headline)
@@ -326,7 +326,7 @@ With prefix, don't confirm text."
     (defun ar/export-blog-feed ()
       (interactive)
       (let ((webfeeder-date-function 'ar/blog-date)
-            (default-directory (expand-file-name "~/stuff/active/blog")))
+            (default-directory (expand-file-name "~/stuff/projects/blog")))
         (webfeeder-build "rss.xml"
                          "."
                          "https://lmno.lol/alvaro"
@@ -340,7 +340,7 @@ With prefix, don't confirm text."
     (defun ar/export-blog-emacs-feed ()
       (interactive)
       (let ((webfeeder-date-function 'ar/blog-date)
-            (default-directory (expand-file-name "~/stuff/active/blog")))
+            (default-directory (expand-file-name "~/stuff/projects/blog")))
         (webfeeder-build "emacs/rss.xml"
                          "."
                          "https://lmno.lol/alvaro"

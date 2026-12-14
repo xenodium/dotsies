@@ -72,7 +72,7 @@
   (interactive)
   (let ((helm-sources '())
         (candidates '()))
-    (ar/org-blog-links-map (find-file-noselect "~/stuff/active/blog/index.org")
+    (ar/org-blog-links-map (find-file-noselect "~/stuff/projects/blog/index.org")
                            (lambda (headline)
                              (push (helm-build-sync-source (replace-regexp-in-string "\\[.*\\]" "" headline)
                                      :candidates candidates

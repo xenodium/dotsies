@@ -91,7 +91,7 @@ Remove angle brackets: <06 February 2016> => 06 February 2016"
   (async-shell-command (concat (expand-file-name invocation-name invocation-directory) " --batch -Q -l "
                                (expand-file-name "~/.emacs.d/local/ar-org-export-init.el --execute \"(ar/ox-html-export-all)\" && ")
                                "open " (format "file:%s" (expand-file-name
-                                                          "~/stuff/active/blog/all/index.html")))
+                                                          "~/stuff/projects/blog/all/index.html")))
                        "*org html export*"))
 
 (defun ar/ox-html-link-postprocess (orig-fun &rest r)
@@ -116,7 +116,7 @@ Remove angle brackets: <06 February 2016> => 06 February 2016"
   (ar/file-assert-file-exists org-plantuml-jar-path)
   (ar/file-assert-file-exists (getenv "GRAPHVIZ_DOT"))
   (with-current-buffer (find-file-noselect (expand-file-name
-                                            "~/stuff/active/blog/index.org"))
+                                            "~/stuff/projects/blog/index.org"))
     (let ((org-time-stamp-custom-formats
            '("<%d %B %Y>" . "<%A, %B %d, %Y %H:%M>"))
           (org-display-custom-times 't))
@@ -134,7 +134,7 @@ Remove angle brackets: <06 February 2016> => 06 February 2016"
         (advice-remove 'org-html-link
                        'ar/ox-html-link-postprocess))
       (browse-url (format "file:%s" (expand-file-name
-                                     "~/stuff/active/blog/all/index.html"))))))
+                                     "~/stuff/projects/blog/all/index.html"))))))
 
 (defun ar/ox-export-index-async ()
   "Export blog to HTML index (only headings) to index.html (asynchronously)."
@@ -142,7 +142,7 @@ Remove angle brackets: <06 February 2016> => 06 February 2016"
   (async-shell-command (concat (expand-file-name invocation-name invocation-directory) " --batch -Q -l "
                                (expand-file-name "~/.emacs.d/local/ar-org-export-init.el --execute \"(ar/ox-html-export-index)\" && ")
                                "open " (format "file:%s" (expand-file-name
-                                                          "~/stuff/active/blog/index.html")))
+                                                          "~/stuff/projects/blog/index.html")))
                        "*org html export*"))
 
 (defun ar/org-html-headline-postprocess (orig-fun &rest r)
@@ -168,7 +168,7 @@ Remove angle brackets: <06 February 2016> => 06 February 2016"
   (ar/file-assert-file-exists org-plantuml-jar-path)
   (ar/file-assert-file-exists (getenv "GRAPHVIZ_DOT"))
   (with-current-buffer (find-file-noselect (expand-file-name
-                                            "~/stuff/active/blog/index.org"))
+                                            "~/stuff/projects/blog/index.org"))
     (let ((org-time-stamp-custom-formats
            '("<%d %B %Y>" . "<%A, %B %d, %Y %H:%M>"))
           (org-display-custom-times 't))
@@ -186,7 +186,7 @@ Remove angle brackets: <06 February 2016> => 06 February 2016"
         (advice-remove 'org-timestamp-translate
                        'ar/ox-html--timestamp-translate-advice-fun))
       (browse-url (format "file:%s" (expand-file-name
-                                     "~/stuff/active/blog/index.html"))))))
+                                     "~/stuff/projects/blog/index.html"))))))
 
 (setq org-html-head-extra
       "<style type='text/css'>
