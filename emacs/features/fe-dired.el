@@ -54,6 +54,7 @@
 (use-package dired
   :defer
   :hook ((dired-mode . dired-hide-details-mode)
+         (dired-mode . ar/dired-disable-mouse-face)
          (dired-after-readin . ar/hide-dired-details-include-all-subdir-paths))
   :bind (:map dired-mode-map
               ("j" . dired-next-line)
@@ -133,6 +134,13 @@
   ;; Hide some files
   (setq dired-omit-files "^\\..*$\\|^\\.\\.$")
   (setq dired-omit-mode t)
+
+  (defun ar/dired-disable-mouse-face ()
+    "Show no visual change on mouse-over (buffer-local).
+Dired hardcodes `mouse-face' to `highlight', so remap it locally to
+an empty face.  The pointer still changes, since `mouse-face' is kept."
+    ;; A nil SPECS would reset to the global face, so pass an explicit no-op.
+    (face-remap-set-base 'highlight '(:underline nil)))
 
   (defun ar/hide-dired-details-include-all-subdir-paths ()
     (save-excursion
